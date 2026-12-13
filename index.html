@@ -1,0 +1,111 @@
+<div id="sw-wrap" dir="rtl">
+<style>
+#sw-wrap{--ink:#12343b;--bg:#eef7f5;--a:#0e7c86;--b:#f4b942;--c:#e4572e;--d:#7a5cc7;--e:#3fa34d;
+font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);max-width:560px;margin:0 auto;padding:18px;border-radius:18px;box-sizing:border-box;text-align:center;line-height:1.7}
+#sw-wrap *{box-sizing:border-box}
+#sw-wrap h2{margin:0 0 4px;font-size:1.35rem}
+#sw-wrap p.sub{margin:0 0 12px;font-size:.9rem;opacity:.8}
+#sw-stage{position:relative;width:100%;max-width:420px;margin:0 auto}
+#sw-canvas{width:100%;height:auto;display:block;touch-action:manipulation}
+#sw-pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:32px solid var(--ink);filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+#sw-go{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:var(--ink);color:#fff;font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+#sw-go:disabled{opacity:.6;cursor:default}
+#sw-go:focus-visible,#sw-wrap button:focus-visible,#sw-wrap textarea:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+#sw-result{margin:16px auto 0;min-height:76px;background:#fff;border-radius:14px;padding:12px 14px;border:2px solid var(--a);max-width:420px}
+#sw-result small{display:block;font-size:.8rem;opacity:.7}
+#sw-result strong{font-size:1.4rem;color:var(--a)}
+#sw-opts{margin:12px 0 4px;font-size:.9rem}
+#sw-wrap details{margin-top:10px;text-align:right}
+#sw-wrap summary{cursor:pointer;font-weight:700;text-align:center}
+#sw-wrap textarea{width:100%;height:150px;margin-top:8px;border:2px solid #b9d6d2;border-radius:10px;padding:8px;font:inherit;font-size:.9rem;resize:vertical}
+#sw-wrap .row{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+#sw-wrap .row button{font:inherit;font-size:.9rem;border:0;border-radius:10px;padding:8px 14px;background:var(--a);color:#fff;cursor:pointer}
+#sw-wrap .row button.alt{background:#fff;color:var(--ink);border:2px solid var(--a)}
+@media (prefers-reduced-motion:reduce){#sw-go{transition:none}}
+</style>
+<h2>گردونه شانس علوم تجربی</h2>
+<p class="sub">دکمه را بزن تا یک موضوع انتخاب شود.</p>
+<div id="sw-stage">
+  <div id="sw-pointer"></div>
+  <canvas id="sw-canvas" width="640" height="640" role="img" aria-label="گردونه موضوعات علوم تجربی"></canvas>
+  <button id="sw-go" type="button">بچرخان</button>
+</div>
+<div id="sw-result" aria-live="polite"><small>موضوع انتخاب‌شده</small><strong>؟</strong></div>
+<label id="sw-opts"><input type="checkbox" id="sw-remove"> بعد از انتخاب، موضوع از گردونه حذف شود</label>
+<details>
+  <summary>ویرایش موضوع‌ها</summary>
+  <textarea id="sw-text" aria-label="فهرست موضوع‌ها، هر خط یک موضوع"></textarea>
+  <div class="row">
+    <button type="button" id="sw-apply">اعمال تغییرات</button>
+    <button type="button" id="sw-reset" class="alt">بازگشت به فهرست اصلی</button>
+  </div>
+</details>
+<script>
+(function(){
+var DEFAULTS=["اجزای سلول","حالت‌های ماده","نیرو و حرکت","گرما و دما","مغناطیس","چرخه آب","منظومه شمسی","دستگاه گردش خون","فتوسنتز","اسیدها و بازها","نور و بازتاب","صوت","برق و مدار","زنجیره غذایی","سنگ‌ها و کانی‌ها","ماشین‌های ساده"];
+var COLORS=["#0e7c86","#f4b942","#e4572e","#7a5cc7","#3fa34d","#2a8fd1"];
+var items=DEFAULTS.slice(),rot=0,spinning=false;
+var cv=document.getElementById("sw-canvas"),ctx=cv.getContext("2d");
+var go=document.getElementById("sw-go"),res=document.getElementById("sw-result").querySelector("strong");
+var ta=document.getElementById("sw-text"),rm=document.getElementById("sw-remove");
+var S=cv.width,C=S/2,R=C-12;
+function fit(t,max){while(ctx.measureText(t).width>max&&t.length>3){t=t.slice(0,-2)}return t}
+function draw(){
+  ctx.clearRect(0,0,S,S);
+  var n=items.length;
+  if(!n){ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(C,C,R,0,7);ctx.fill();ctx.fillStyle="#12343b";ctx.font="bold 28px Tahoma";ctx.textAlign="center";ctx.fillText("فهرست خالی است",C,C-60);return}
+  var seg=2*Math.PI/n;
+  for(var i=0;i<n;i++){
+    var a0=rot+i*seg,a1=a0+seg;
+    ctx.beginPath();ctx.moveTo(C,C);ctx.arc(C,C,R,a0,a1);ctx.closePath();
+    ctx.fillStyle=COLORS[i%COLORS.length];ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.stroke();
+    ctx.save();ctx.translate(C,C);ctx.rotate(a0+seg/2);
+    ctx.fillStyle=(COLORS[i%COLORS.length]==="#f4b942")?"#12343b":"#fff";
+    var fs=n>14?19:n>9?22:26;
+    ctx.font="bold "+fs+"px Vazirmatn,Tahoma,sans-serif";
+    ctx.direction="rtl";ctx.textAlign="right";ctx.textBaseline="middle";
+    ctx.fillText(fit(items[i],R-110),R-18,0);
+    ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(C,C,R,0,7);ctx.lineWidth=8;ctx.strokeStyle="#12343b";ctx.stroke();
+}
+function pick(){
+  var n=items.length,seg=2*Math.PI/n;
+  var p=((-Math.PI/2-rot)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+  return Math.floor(p/seg)%n;
+}
+function spin(){
+  if(spinning||!items.length)return;
+  spinning=true;go.disabled=true;
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var start=rot,total=(5+Math.random()*3)*2*Math.PI+Math.random()*2*Math.PI;
+  var dur=reduce?300:4500,t0=null;
+  function step(t){
+    if(t0===null)t0=t;
+    var k=Math.min((t-t0)/dur,1),e=1-Math.pow(1-k,4);
+    rot=start+total*e;draw();
+    if(k<1){requestAnimationFrame(step)}else{finish()}
+  }
+  requestAnimationFrame(step);
+}
+function finish(){
+  var i=pick(),w=items[i];
+  res.textContent=w;
+  if(rm.checked){items.splice(i,1);sync()}
+  spinning=false;go.disabled=false;draw();
+}
+function sync(){ta.value=items.join("\n")}
+go.addEventListener("click",spin);
+document.getElementById("sw-apply").addEventListener("click",function(){
+  items=ta.value.split("\n").map(function(s){return s.trim()}).filter(Boolean).slice(0,24);
+  res.textContent="؟";draw();
+});
+document.getElementById("sw-reset").addEventListener("click",function(){
+  items=DEFAULTS.slice();sync();res.textContent="؟";draw();
+});
+sync();draw();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+})();
+</script>
+</div>
