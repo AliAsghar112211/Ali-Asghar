@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>گردونه شانس دانشمند کوچولو</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f2a5a;--bg:#dff1ff;--card:#fff;--yel:#ffcf33;--pink:#ff6b9a;--grn:#34b36b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);background-image:radial-gradient(#c3e3fb 2px,transparent 2px);background-size:26px 26px;line-height:1.8;padding:14px;text-align:center}
+main{max-width:620px;margin:0 auto}
+h1{font-size:1.6rem;font-weight:900;margin:4px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.pill{background:var(--card);border:3px solid var(--ink);border-radius:999px;padding:2px 14px;font-weight:700;font-size:1rem}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid var(--pink);outline-offset:2px}
+.iconbtn{background:var(--card);border:3px solid var(--ink);border-radius:50%;width:46px;height:46px;font-size:1.3rem;line-height:1}
+#chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.chip{border:3px solid var(--ink);background:#fff;border-radius:999px;padding:2px 14px;font-weight:700;font-size:.95rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+#stage{position:relative;width:100%;max-width:460px;margin:8px auto}
+#cv{width:100%;height:auto;display:block}
+#ptr{position:absolute;top:-8px;left:50%;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:36px solid var(--pink);filter:drop-shadow(0 2px 0 var(--ink))}
+#go{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;border:5px solid var(--ink);background:var(--yel);font-weight:900;font-size:1.05rem;box-shadow:0 5px 0 var(--ink)}
+#go:active{transform:translate(-50%,-47%);box-shadow:0 2px 0 var(--ink)}
+#go:disabled{opacity:.7;cursor:default}
+#card{background:var(--card);border:4px solid var(--ink);border-radius:26px;padding:16px;margin:16px auto;max-width:520px;text-align:right;box-shadow:0 6px 0 var(--ink)}
+#card .big{font-size:4rem;line-height:1.2;text-align:center}
+#card h2{margin:0 0 8px;text-align:center;font-size:1.5rem}
+#card h3{margin:12px 0 2px;font-size:1.05rem}
+#card p{margin:0}
+.sec{border-radius:16px;padding:8px 12px;margin-top:8px}
+.s1{background:#fff4c7}.s2{background:#d8f6e4}.s3{background:#ffe0ec}
+#opts{display:grid;gap:8px;margin-top:8px}
+.opt{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 10px;font-weight:700;text-align:right}
+.opt.ok{background:var(--grn);color:#fff}
+.opt.no{background:#ffb4b4}
+#fb{font-weight:900;margin-top:6px;min-height:1.8em}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.row button,.act{border:3px solid var(--ink);background:#fff;border-radius:14px;padding:4px 14px;font-weight:700}
+.act{background:var(--yel)}
+label.tg{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:2px 12px;font-weight:700;font-size:.9rem}
+#hist{font-size:1.9rem;min-height:2.4rem;letter-spacing:4px}
+details{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 12px;margin:10px auto;max-width:520px;text-align:right}
+summary{cursor:pointer;font-weight:900;text-align:center}
+details input{font:inherit;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;margin:4px 0;width:100%}
+#fx{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:9}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main>
+  <div class="top">
+    <span class="pill" id="stars" aria-label="تعداد ستاره‌ها">⭐ ۰</span>
+    <h1>گردونه دانشمند کوچولو 🔬</h1>
+    <button class="iconbtn" id="mute" aria-label="قطع و وصل صدا" aria-pressed="false">🔊</button>
+  </div>
+  <div id="chips" role="group" aria-label="دسته‌بندی موضوع‌ها"></div>
+  <div id="stage">
+    <div id="ptr"></div>
+    <canvas id="cv" width="760" height="760" role="img" aria-label="گردونه موضوع‌های علوم"></canvas>
+    <button id="go" type="button">بچرخان!</button>
+  </div>
+  <div class="row">
+    <label class="tg"><input type="checkbox" id="rm"> هر موضوع فقط یک بار بیاید</label>
+    <button type="button" id="rs">شروع دوباره</button>
+  </div>
+  <div id="card" class="hide" aria-live="polite">
+    <div class="big" id="cE"></div>
+    <h2 id="cT"></h2>
+    <div class="sec s1" id="sF"><h3>💡 می‌دانستی؟</h3><p id="cF"></p></div>
+    <div class="sec s2" id="sX"><h3>🧪 آزمایش کن!</h3><p id="cX"></p></div>
+    <div class="sec s3" id="sQ"><h3>❓ سؤال</h3><p id="cQ"></p><div id="opts"></div><div id="fb"></div></div>
+    <div class="row"><button class="act" type="button" id="again">دوباره بچرخان</button></div>
+  </div>
+  <p>موضوع‌های قبلی:</p>
+  <div id="hist" aria-label="موضوع‌های قبلی"></div>
+  <details>
+    <summary>➕ موضوع خودت را اضافه کن</summary>
+    <input id="nE" placeholder="یک ایموجی، مثلاً 🐧" maxlength="4" aria-label="ایموجی">
+    <input id="nT" placeholder="اسم موضوع، مثلاً پنگوئن" maxlength="22" aria-label="اسم موضوع">
+    <div class="row"><button type="button" id="add">اضافه کن</button><button type="button" id="clr">پاک کردن موضوع‌های من</button></div>
+  </details>
+</main>
+<script>
+(function(){
+var CATS=[["an","جانوران","#f08a24"],["pl","گیاهان","#34b36b"],["bo","بدن من","#e0457b"],["sp","فضا","#7a5cc7"],["we","آب و هوا","#2a8fd1"],["ma","ماده و انرژی","#0e9aa7"],["my","موضوع‌های من","#8a6d3b"]];
+var T=[
+["an","🐝","زنبور عسل","زنبورها با یک رقص مخصوص به دوستانشان نشان می‌دهند گل‌ها کجا هستند.","یک گل را از نزدیک نگاه کن. چند گلبرگ و چند رنگ دارد؟ نقاشی‌اش کن.","زنبور عسل چه چیزی می‌سازد؟",["عسل","شیر","نان"],0],
+["an","🐸","قورباغه","بچه قورباغه اول فقط در آب زندگی می‌کند و دم دارد. کم‌کم پا درمی‌آورد و دمش کوچک می‌شود.","مراحل زندگی قورباغه را نقاشی کن: تخم، بچه قورباغه، قورباغه بزرگ.","بچه قورباغه اول کجا زندگی می‌کند؟",["در آب","روی درخت","زیر خاک"],0],
+["an","🦇","خفاش","خفاش تنها پستاندار پرنده است. بچه‌هایش را شیر می‌دهد و می‌تواند پرواز کند.","با یک بزرگ‌تر، عکس خفاش را پیدا کن و بال‌هایش را با بال پرنده مقایسه کن.","کدام جانور شیرخوار می‌تواند پرواز کند؟",["خفاش","پنگوئن","گربه"],0],
+["pl","🌱","جوانه","دانه برای جوانه زدن به آب، هوا و گرما نیاز دارد. بعضی دانه‌ها نور هم نمی‌خواهند.","چند دانه لوبیا را روی پنبه خیس بگذار و هر روز نگاه کن. تغییرها را بنویس.","دانه برای جوانه زدن چه چیزی لازم دارد؟",["آب و گرما","فقط سنگ","فقط تاریکی"],0],
+["pl","🌻","آفتابگردان","آفتابگردان‌های جوان در طول روز به سمت خورشید می‌چرخند.","یک گلدان را کنار پنجره بگذار. چند روز بعد ببین برگ‌هایش به کدام سمت رفته‌اند.","گیاه برای ساختن غذا به چه چیزی نیاز دارد؟",["نور خورشید","صدای بلند","شن"],0],
+["pl","🍃","برگ","غذای گیاه در برگ‌ها ساخته می‌شود. به همین دلیل بیشتر برگ‌ها سبز و پهن‌اند تا نور بگیرند.","چند برگ مختلف جمع کن. آنها را از نظر شکل و اندازه دسته‌بندی کن.","غذای گیاه بیشتر در کجا ساخته می‌شود؟",["در برگ","در گلدان","در آسمان"],0],
+["bo","❤️","قلب","قلب مثل یک تلمبه، خون را به همه‌جای بدن می‌فرستد. اندازه‌اش تقریباً هم‌اندازه مشت توست.","مشتت را ببند و به قلبت فکر کن. بعد ۱۰ بار بپر و نبضت را بشمار.","قلب چه کاری می‌کند؟",["خون را در بدن می‌فرستد","غذا را هضم می‌کند","هوا را می‌بلعد"],0],
+["bo","👀","چشم","وقتی نور زیاد است، سیاهی وسط چشم (مردمک) کوچک می‌شود تا نور کمتری وارد شود.","در اتاق کم‌نور در آینه به چشمت نگاه کن. بعد چراغ اتاق را روشن کن و تغییر را ببین. به نور قوی نگاه نکن.","با کدام عضو رنگ‌ها را می‌بینیم؟",["چشم","گوش","بینی"],0],
+["bo","🦷","دندان","کودکان ۲۰ دندان شیری دارند. این دندان‌ها می‌افتند و دندان‌های دائمی جایشان درمی‌آید.","دندان‌هایت را بشمار و به آینه نگاه کن. کدام‌ها جلو و کدام‌ها عقب‌اند؟","کودکان چند دندان شیری دارند؟",["۲۰","۱۰۰","۵"],0],
+["sp","☀️","خورشید","خورشید یک ستاره است. از زمین خیلی دور است اما نورش به ما می‌رسد.","سایه‌ات را صبح و ظهر با چند قدم اندازه بگیر. هیچ‌وقت مستقیم به خورشید نگاه نکن.","خورشید چیست؟",["یک ستاره","یک سیاره","یک ماه"],0],
+["sp","🌙","ماه","ماه نور خودش را ندارد. نور خورشید به آن می‌خورد و به ما برمی‌گردد.","در اتاق تاریک با یک چراغ‌قوه و یک توپ، شکل‌های مختلف ماه را بساز.","ماه نورش را از کجا می‌گیرد؟",["از خورشید","از خودش","از ستاره‌ها"],0],
+["sp","🪐","زحل","زحل حلقه‌های زیبایی دارد که از تکه‌های یخ و سنگ درست شده‌اند.","با خمیر بازی یا کاغذ، سیاره‌ای با حلقه بساز.","کدام سیاره حلقه‌های معروف دارد؟",["زحل","زمین","عطارد"],0],
+["we","🌈","رنگین‌کمان","وقتی نور خورشید از قطره‌های باران رد می‌شود، به رنگ‌های مختلف تقسیم می‌شود.","پشت به خورشید بایست و با شلنگ یا آب‌پاش آب بپاش. دنبال رنگ‌ها بگرد.","رنگین‌کمان کی دیده می‌شود؟",["آفتاب و باران با هم","شب تاریک","وقتی برف می‌آید"],0],
+["we","💧","چرخه آب","آب دریا با گرما بخار می‌شود، بالا می‌رود، ابر می‌سازد و دوباره باران می‌شود.","یک لیوان آب را کنار پنجره آفتابی بگذار. سطح آب را علامت بزن و فردا نگاه کن.","وقتی آب گرم می‌شود و به شکل بخار بالا می‌رود، چه می‌گوییم؟",["تبخیر","یخ زدن","شکستن"],0],
+["we","⚡","رعد و برق","نور سریع‌تر از صدا حرکت می‌کند. به همین دلیل اول برق را می‌بینیم و بعد صدای رعد را می‌شنویم.","اگر طوفان بود، از داخل خانه برق را ببین و ثانیه بشمار تا صدا بیاید. هرگز بیرون نرو.","کدام زودتر به ما می‌رسد؟",["نور","صدا","هر دو با هم"],0],
+["ma","🧲","آهنربا","آهنربا بعضی فلزها مثل آهن را می‌کشد، اما چوب و پلاستیک را نه.","آهنربا را به چند وسیله خانه نزدیک کن. کدام می‌چسبد؟ جدول بکش.","آهنربا کدام را جذب می‌کند؟",["میخ آهنی","تکه چوب","لیوان پلاستیکی"],0],
+["ma","🎈","بادکنک و برق ساکن","وقتی بادکنک را به مو یا پشم بمالیم، بار الکتریکی پیدا می‌کند و به دیوار می‌چسبد.","بادکنک را به موهایت بمال و به دیوار یا تکه‌های ریز کاغذ نزدیک کن.","برای چسبیدن بادکنک به دیوار چه کار می‌کنیم؟",["آن را به مو یا پشم می‌مالیم","آن را خیس می‌کنیم","آن را می‌ترکانیم"],0],
+["ma","🧊","یخ","وقتی یخ گرم شود، آب می‌شود. وقتی آب خیلی سرد شود، یخ می‌زند.","دو تکه یخ بردار؛ یکی را در جای گرم و یکی را در جای سرد بگذار. کدام زودتر آب می‌شود؟","وقتی یخ گرم می‌شود چه اتفاقی می‌افتد؟",["آب می‌شود","سنگ می‌شود","بزرگ‌تر می‌شود"],0]
+];
+var $=function(i){return document.getElementById(i)};
+var cv=$("cv"),ctx=cv.getContext("2d"),S=cv.width,C=S/2,R=C-14;
+var custom=[],used={},cat="all",rot=0,spinning=false,stars=0,muted=false,hist=[],cur=null,AC=null;
+try{stars=+localStorage.getItem("kidstars")||0;custom=JSON.parse(localStorage.getItem("kidcustom")||"[]")}catch(e){}
+function fa(n){return String(n).replace(/\d/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[d]})}
+function colorOf(c){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===c)return CATS[i][2];return "#555"}
+function all(){return T.concat(custom.map(function(c){return ["my",c[0],c[1],"","","","",0]}))}
+function items(){return all().filter(function(t){return (cat==="all"||t[0]===cat)&&!used[t[2]]})}
+function setStars(n){stars=n;$("stars").textContent="⭐ "+fa(n);try{localStorage.setItem("kidstars",n)}catch(e){}}
+function chips(){
+  var h=$("chips");h.innerHTML="";
+  var list=[["all","همه","#1f2a5a"]].concat(CATS.filter(function(c){return c[0]!=="my"||custom.length}));
+  list.forEach(function(c){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=c[1];b.setAttribute("aria-pressed",c[0]===cat);
+    b.onclick=function(){if(spinning)return;cat=c[0];chips();draw()};h.appendChild(b)});
+}
+function fit(t,w){while(ctx.measureText(t).width>w&&t.length>3)t=t.slice(0,-2);return t}
+function draw(){
+  var it=items(),n=it.length;ctx.clearRect(0,0,S,S);
+  if(!n){ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(C,C,R,0,7);ctx.fill();ctx.lineWidth=8;ctx.strokeStyle="#1f2a5a";ctx.stroke();
+    ctx.fillStyle="#1f2a5a";ctx.font="bold 34px Vazirmatn,Tahoma";ctx.textAlign="center";ctx.fillText("همه موضوع‌ها تمام شد! 🎉",C,C-70);ctx.fillText("«شروع دوباره» را بزن",C,C-20);return}
+  var seg=2*Math.PI/n,fs=n<=4?40:n<=8?32:n<=14?25:20;
+  for(var i=0;i<n;i++){
+    var a0=rot+i*seg;
+    ctx.beginPath();ctx.moveTo(C,C);ctx.arc(C,C,R,a0,a0+seg);ctx.closePath();
+    ctx.fillStyle=colorOf(it[i][0]);ctx.fill();ctx.lineWidth=4;ctx.strokeStyle="#fff";ctx.stroke();
+    ctx.save();ctx.translate(C,C);ctx.rotate(a0+seg/2);
+    ctx.textBaseline="middle";ctx.textAlign="center";ctx.font=(fs*1.5)+"px sans-serif";ctx.fillText(it[i][1],R-fs*1.3,0);
+    ctx.fillStyle="#fff";ctx.font="900 "+fs+"px Vazirmatn,Tahoma,sans-serif";ctx.textAlign="right";ctx.direction="rtl";
+    ctx.fillText(fit(it[i][2],R-fs*3.4-80),R-fs*2.7,0);
+    ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(C,C,R,0,7);ctx.lineWidth=10;ctx.strokeStyle="#1f2a5a";ctx.stroke();
+}
+function pick(n){var seg=2*Math.PI/n,p=((-Math.PI/2-rot)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);return Math.floor(p/seg)%n}
+function snd(f,d,type,g,delay){
+  if(muted||!AC)return;var t=AC.currentTime+(delay||0),o=AC.createOscillator(),v=AC.createGain();
+  o.type=type||"sine";o.frequency.value=f;v.gain.setValueAtTime(g||.08,t);v.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+d+.02);
+}
+function spin(){
+  var it=items();if(spinning||!it.length)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  spinning=true;$("go").disabled=true;
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var s0=rot,tot=(5+Math.random()*3)*2*Math.PI+Math.random()*6,dur=reduce?300:4800,t0=null,last=pick(it.length);
+  function step(t){
+    if(t0===null)t0=t;var k=Math.min((t-t0)/dur,1),e=1-Math.pow(1-k,4);
+    rot=s0+tot*e;draw();var p=pick(it.length);if(p!==last){last=p;snd(520+Math.random()*200,.05,"square",.04)}
+    if(k<1)requestAnimationFrame(step);else done(it);
+  }
+  requestAnimationFrame(step);
+}
+function done(it){
+  var w=it[pick(it.length)];spinning=false;$("go").disabled=false;
+  hist.unshift(w[1]);hist=hist.slice(0,8);$("hist").textContent=hist.join(" ");
+  if($("rm").checked)used[w[2]]=1;
+  show(w);draw();party();[523,659,784,1047].forEach(function(f,i){snd(f,.25,"triangle",.09,i*.11)});
+}
+function show(w){
+  cur=w;$("card").classList.remove("hide");
+  $("cE").textContent=w[1];$("cT").textContent=w[2];
+  [["sF","cF",3],["sX","cX",4]].forEach(function(a){$(a[0]).classList.toggle("hide",!w[a[2]]);$(a[1]).textContent=w[a[2]]});
+  var hasQ=!!w[5];$("sQ").classList.toggle("hide",!hasQ);$("cQ").textContent=w[5]||"";$("fb").textContent="";
+  var o=$("opts");o.innerHTML="";
+  if(hasQ){w[6].map(function(t,i){return{t:t,ok:i===w[7]}}).sort(function(){return Math.random()-.5}).forEach(function(x){
+    var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=x.t;
+    b.onclick=function(){answer(b,x.ok)};o.appendChild(b)})}
+  $("card").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function answer(b,ok){
+  var bs=document.querySelectorAll(".opt");
+  if(ok){b.classList.add("ok");$("fb").textContent="آفرین! یک ستاره گرفتی ⭐";setStars(stars+1);party();[660,880,1100].forEach(function(f,i){snd(f,.2,"triangle",.09,i*.1)});
+    bs.forEach(function(x){x.disabled=true})}
+  else{b.classList.add("no");b.disabled=true;$("fb").textContent="نزدیک بود! دوباره امتحان کن 💪";snd(200,.25,"sawtooth",.06)}
+}
+var fx=$("fx"),fc=fx.getContext("2d"),ps=[],run=false;
+function party(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  fx.width=innerWidth;fx.height=innerHeight;var cs=["#ff6b9a","#ffcf33","#34b36b","#2a8fd1","#7a5cc7","#f08a24"];
+  for(var i=0;i<90;i++)ps.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:4+Math.random()*5,c:cs[i%6],l:90});
+  if(!run){run=true;requestAnimationFrame(tick)}
+}
+function tick(){
+  fc.clearRect(0,0,fx.width,fx.height);
+  ps=ps.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.4;p.l--;fc.fillStyle=p.c;fc.fillRect(p.x,p.y,p.r,p.r*1.6);return p.l>0});
+  if(ps.length)requestAnimationFrame(tick);else{run=false;fc.clearRect(0,0,fx.width,fx.height)}
+}
+$("go").onclick=spin;
+$("again").onclick=function(){
+  if(spinning)return;
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  $("stage").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
+  spin();
+};
+$("mute").onclick=function(){muted=!muted;this.textContent=muted?"🔇":"🔊";this.setAttribute("aria-pressed",muted)};
+$("rs").onclick=function(){if(spinning)return;used={};hist=[];$("hist").textContent="";draw()};
+function saveC(){try{localStorage.setItem("kidcustom",JSON.stringify(custom))}catch(e){}}
+$("add").onclick=function(){
+  var e=$("nE").value.trim()||"⭐",t=$("nT").value.trim();if(!t)return;
+  custom.push([e,t]);saveC();$("nE").value="";$("nT").value="";chips();draw();
+};
+$("clr").onclick=function(){custom=[];saveC();if(cat==="my")cat="all";chips();draw()};
+setStars(stars);chips();draw();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>
