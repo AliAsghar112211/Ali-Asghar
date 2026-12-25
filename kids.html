@@ -27,7 +27,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid
 #go{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;border:5px solid var(--ink);background:var(--yel);font-weight:900;font-size:1.05rem;box-shadow:0 5px 0 var(--ink)}
 #go:active{transform:translate(-50%,-47%);box-shadow:0 2px 0 var(--ink)}
 #go:disabled{opacity:.7;cursor:default}
-#card{background:var(--card);border:4px solid var(--ink);border-radius:26px;padding:16px;margin:16px auto;max-width:520px;text-align:right;box-shadow:0 6px 0 var(--ink)}
+#ov{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:14px;background:rgba(20,26,70,.72);overflow-y:auto}
+#card{background:var(--card);border:4px solid var(--ink);border-radius:26px;padding:16px;margin:auto;width:100%;max-width:520px;text-align:right;box-shadow:0 6px 0 var(--ink);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 #card .big{font-size:4rem;line-height:1.2;text-align:center}
 #card h2{margin:0 0 8px;text-align:center;font-size:1.5rem}
 #card h3{margin:12px 0 2px;font-size:1.05rem}
@@ -49,7 +51,7 @@ summary{cursor:pointer;font-weight:900;text-align:center}
 details input{font:inherit;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;margin:4px 0;width:100%}
 #fx{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:9}
 .hide{display:none!important}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#card{animation:none}}
 </style>
 </head>
 <body>
@@ -70,14 +72,14 @@ details input{font:inherit;border:3px solid var(--ink);border-radius:12px;paddin
     <label class="tg"><input type="checkbox" id="rm"> هر موضوع فقط یک بار بیاید</label>
     <button type="button" id="rs">شروع دوباره</button>
   </div>
-  <div id="card" class="hide" aria-live="polite">
+  <div id="ov" class="hide"><div id="card" role="dialog" aria-modal="true" aria-labelledby="cT">
     <div class="big" id="cE"></div>
     <h2 id="cT"></h2>
     <div class="sec s1" id="sF"><h3>💡 می‌دانستی؟</h3><p id="cF"></p></div>
     <div class="sec s2" id="sX"><h3>🧪 آزمایش کن!</h3><p id="cX"></p></div>
     <div class="sec s3" id="sQ"><h3>❓ سؤال</h3><p id="cQ"></p><div id="opts"></div><div id="fb"></div></div>
-    <div class="row"><button class="act" type="button" id="again">دوباره بچرخان</button></div>
-  </div>
+    <div class="row"><button class="act" type="button" id="again">دوباره بچرخان</button><button type="button" id="cls" class="act" style="background:#fff">بستن</button></div>
+  </div></div>
   <p>موضوع‌های قبلی:</p>
   <div id="hist" aria-label="موضوع‌های قبلی"></div>
   <details>
@@ -169,7 +171,7 @@ function done(it){
   show(w);draw();party();[523,659,784,1047].forEach(function(f,i){snd(f,.25,"triangle",.09,i*.11)});
 }
 function show(w){
-  cur=w;$("card").classList.remove("hide");
+  cur=w;$("ov").classList.remove("hide");$("card").scrollTop=0;document.body.style.overflow="hidden";
   $("cE").textContent=w[1];$("cT").textContent=w[2];
   [["sF","cF",3],["sX","cX",4]].forEach(function(a){$(a[0]).classList.toggle("hide",!w[a[2]]);$(a[1]).textContent=w[a[2]]});
   var hasQ=!!w[5];$("sQ").classList.toggle("hide",!hasQ);$("cQ").textContent=w[5]||"";$("fb").textContent="";
@@ -177,7 +179,7 @@ function show(w){
   if(hasQ){w[6].map(function(t,i){return{t:t,ok:i===w[7]}}).sort(function(){return Math.random()-.5}).forEach(function(x){
     var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=x.t;
     b.onclick=function(){answer(b,x.ok)};o.appendChild(b)})}
-  $("card").scrollIntoView({behavior:"smooth",block:"nearest"});
+  setTimeout(function(){$("cls").focus({preventScroll:true})},60);
 }
 function answer(b,ok){
   var bs=document.querySelectorAll(".opt");
@@ -197,9 +199,14 @@ function tick(){
   ps=ps.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.4;p.l--;fc.fillStyle=p.c;fc.fillRect(p.x,p.y,p.r,p.r*1.6);return p.l>0});
   if(ps.length)requestAnimationFrame(tick);else{run=false;fc.clearRect(0,0,fx.width,fx.height)}
 }
+function closeCard(){$("ov").classList.add("hide");document.body.style.overflow=""}
+$("cls").onclick=closeCard;
+$("ov").addEventListener("click",function(e){if(e.target===this)closeCard()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeCard()});
 $("go").onclick=spin;
 $("again").onclick=function(){
   if(spinning)return;
+  closeCard();
   var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
   $("stage").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
   spin();
