@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گردونه شگفت‌انگیز علوم</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap');
+:root{--navy:#101a3a;--purple:#7657e8;--cyan:#54d7e8;--gold:#ffd166;--white:#f8fbff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Vazirmatn,Tahoma,sans-serif;color:var(--white);background:radial-gradient(ellipse at 50% 0%,#3b347b 0,#171d49 42%,#0b1230 100%);display:flex;align-items:center;justify-content:center;padding:22px;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;border-radius:50%;filter:blur(2px);pointer-events:none;opacity:.28}
+body:before{width:330px;height:330px;background:#31c6dc;top:-150px;left:-100px}
+body:after{width:380px;height:380px;background:#a35bff;bottom:-200px;right:-100px}
+main{position:relative;width:min(1000px,100%);padding:clamp(20px,4vw,38px);border:1px solid #ffffff30;border-radius:32px;background:linear-gradient(145deg,#ffffff17,#ffffff08);box-shadow:0 25px 80px #0006;backdrop-filter:blur(12px);text-align:center;overflow:hidden}
+main:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#54d7e8,#8b70ff,#ffd166,#ff78b7)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 17px;border-radius:30px;background:#ffffff14;border:1px solid #ffffff2b;color:#b9f5ff;font-size:13px;font-weight:800}
+h1{font-size:clamp(27px,5vw,43px);font-weight:900;margin:13px 0 5px;text-shadow:0 5px 25px #0005}
+.sub{color:#c6d0f1;line-height:2;margin:0 0 26px;font-size:14px}
+.game{display:grid;grid-template-columns:minmax(280px,1.05fr) minmax(260px,.85fr);gap:clamp(20px,4vw,40px);align-items:center}
+.wheel-wrap{position:relative;width:min(100%,430px);margin:auto;filter:drop-shadow(0 18px 22px #0005)}
+canvas{display:block;width:100%;height:auto}
+.pointer{position:absolute;z-index:3;top:-5px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-top:43px solid #fff;filter:drop-shadow(0 3px 4px #0008)}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,#d9e8ff 55%,#8ca6e8);border:7px solid #fff;box-shadow:0 0 0 5px #7657e8,0 5px 18px #0007;color:#27346a;font-size:25px}
+.panel{padding:25px;border:1px solid #ffffff25;border-radius:25px;background:linear-gradient(145deg,#ffffff19,#ffffff0b);text-align:right;box-shadow:inset 0 1px #ffffff18}
+.panel h2{margin:0 0 13px;font-size:19px;color:#ffe29a}
+.question-box{min-height:120px;padding:17px;border-radius:17px;background:#0b1438a8;border:1px solid #ffffff1b;display:flex;align-items:center;font-size:17px;line-height:2;color:#fff}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+button{border:0;border-radius:14px;padding:13px 12px;font:800 14px Vazirmatn,Tahoma,sans-serif;cursor:pointer;transition:transform .2s,filter .2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+button:disabled{opacity:.55;cursor:wait;transform:none}
+#spin{grid-column:1/-1;color:#152047;background:linear-gradient(100deg,#ffe28a,#ffb84d);box-shadow:0 5px 0 #b87927;font-size:17px;padding:15px}
+#answerBtn{background:linear-gradient(100deg,#7ce8df,#54c5df);color:#10264a}
+#reset{background:#ffffff18;color:#e5eaff;border:1px solid #ffffff25}
+.answer{display:none;margin-top:12px;padding:14px;border-radius:15px;background:#164c4c66;border:1px solid #69e5ca70;color:#cffff1;line-height:1.9;font-size:14px}
+.answer.show{display:block;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.hint{font-size:12px;color:#aebbe2;line-height:1.9;margin:15px 0 0}
+footer{margin-top:24px;color:#9eacd7;font-size:12px}
+@media(max-width:720px){.game{grid-template-columns:1fr}.wheel-wrap{width:min(82vw,370px)}.panel{text-align:center}.question-box{justify-content:center}main{padding:20px}}
+</style></head>
+<body><main>
+<div class="eyebrow">✨ بازی آموزشی تعاملی • علوم تجربی دبستان</div>
+<h1>گردونه شگفت‌انگیز علوم 🎡</h1>
+<p class="sub">موضوع امروز: چرخه آب در طبیعت<br>گردونه را بچرخان، به پرسش پاسخ بده و بعد جواب درست را ببین!</p>
+<section class="game">
+<div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="760" height="760"></canvas><div class="center">✦</div></div>
+<div class="panel">
+<h2>🌟 چالش علمی تو</h2>
+<div class="question-box" id="question">آماده‌ای دانشمند کوچولو؟ دکمهٔ چرخاندن را بزن تا پرسشت انتخاب شود!</div>
+<div class="actions">
+<button id="spin">🎲 بچرخون!</button>
+<button id="answerBtn" disabled>💡 نمایش جواب</button>
+<button id="reset">↻ شروع دوباره</button>
+</div>
+<div class="answer" id="answer" aria-live="polite"></div>
+<p class="hint">اول خودت فکر کن و جواب بده؛ بعد روی «نمایش جواب» بزن و پاسخ را بررسی کن.</p>
+</div></section>
+<footer>🌈 با کنجکاوی یاد بگیر؛ هر پرسش یک کشف تازه است!</footer>
+</main>
+<script>
+const items=[
+{q:"تبخیر چیست و چه زمانی اتفاق می‌افتد؟",a:"تبخیر یعنی تبدیل آب مایع به بخار آب. گرمای خورشید باعث می‌شود آب دریاها، رودها و سطح زمین بخار شود."},
+{q:"ابرها چگونه تشکیل می‌شوند؟",a:"بخار آب بالا می‌رود، در هوای سردتر خنک می‌شود و به قطره‌های بسیار ریز آب یا بلورهای یخ تبدیل می‌شود. جمع شدن آن‌ها ابر را می‌سازد."},
+{q:"باران چگونه به وجود می‌آید؟",a:"قطره‌های ریز آب در ابر به هم می‌پیوندند و بزرگ و سنگین می‌شوند؛ سپس به شکل باران به زمین می‌بارند."},
+{q:"خورشید چه نقشی در چرخه آب دارد؟",a:"خورشید انرژی و گرمای لازم برای تبخیر آب را فراهم می‌کند و به حرکت چرخه آب کمک می‌کند."},
+{q:"دو نمونه از بارش‌ها را نام ببر.",a:"باران و برف دو نمونه از بارش‌ها هستند. تگرگ نیز نوع دیگری از بارش است."},
+{q:"آب باران پس از باریدن به کجا می‌رود؟",a:"بخشی از آب در زمین نفوذ می‌کند و بخشی وارد جویبارها، رودها، دریاچه‌ها و دریاها می‌شود."},
+{q:"میعان یا چگالش را با زبان خودت توضیح بده.",a:"میعان یا چگالش یعنی بخار آب سرد شود و دوباره به قطره‌های ریز آب تبدیل شود؛ مانند قطره‌هایی که روی سطح بیرونی لیوان سرد دیده می‌شوند."},
+{q:"چرا چرخه آب در طبیعت اهمیت دارد؟",a:"چرخه آب آب را در طبیعت جابه‌جا و دوباره توزیع می‌کند و به تأمین آب مورد نیاز گیاهان، جانوران و انسان‌ها کمک می‌کند."}
+];
+const colors=["#69d6cb","#ffd166","#ff91ad","#7dc8f4","#b69cff","#ffa96b","#8ee0a1","#f4a8d7"];
+const c=document.getElementById("wheel"),ctx=c.getContext("2d"),n=items.length,arc=2*Math.PI/n,cx=380,cy=380,r=355;
+let rotation=0,spinning=false,chosen=-1;
+function draw(){
+ ctx.clearRect(0,0,760,760);
+ ctx.beginPath();ctx.arc(cx,cy,r+5,0,Math.PI*2);ctx.fillStyle="#f8fbff";ctx.fill();
+ for(let i=0;i<n;i++){
+  const start=rotation+i*arc-Math.PI/2,end=start+arc;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,end);ctx.closePath();
+  ctx.fillStyle=colors[i];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=7;ctx.stroke();
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(start+arc/2);ctx.textAlign="right";ctx.textBaseline="middle";
+  ctx.fillStyle="#17234b";ctx.font="800 30px Vazirmatn, Tahoma";ctx.fillText("پرسش "+(i+1),r-31,0);ctx.restore();
+ }
+ ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle="#fff";ctx.lineWidth=10;ctx.stroke();
+}
+function selectedIndex(){let a=((Math.PI*1.5-rotation)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);return Math.floor(a/arc)%n}
+function hideAnswer(){const a=document.getElementById("answer");a.classList.remove("show");a.textContent=""}
+draw();
+const spin=document.getElementById("spin"),answerBtn=document.getElementById("answerBtn");
+spin.addEventListener("click",()=>{
+ if(spinning)return;spinning=true;spin.disabled=true;answerBtn.disabled=true;chosen=-1;hideAnswer();
+ document.getElementById("question").textContent="گردونه دارد می‌چرخد... ✨";
+ const start=rotation,extra=(6+Math.random()*4)*2*Math.PI+Math.random()*2*Math.PI,duration=4600,began=performance.now();
+ function frame(now){const t=Math.min((now-began)/duration,1),ease=1-Math.pow(1-t,4);rotation=start+extra*ease;draw();
+ if(t<1)requestAnimationFrame(frame);else{chosen=selectedIndex();document.getElementById("question").textContent=items[chosen].q;answerBtn.disabled=false;spin.disabled=false;spinning=false;}}
+ requestAnimationFrame(frame);
+});
+answerBtn.addEventListener("click",()=>{if(chosen<0)return;const box=document.getElementById("answer");box.textContent="پاسخ: "+items[chosen].a;box.classList.add("show");});
+document.getElementById("reset").addEventListener("click",()=>{chosen=-1;hideAnswer();document.getElementById("question").textContent="آماده‌ای دانشمند کوچولو؟ دکمهٔ چرخاندن را بزن تا پرسشت انتخاب شود!";answerBtn.disabled=true;});
+</script></body></html>
