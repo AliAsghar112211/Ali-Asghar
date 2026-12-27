@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -306,27 +307,143 @@ $("again").onclick=function(){
   $("stage").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
   spin();
 };
-$("mute").onclick=function(){muted=!muted;this.textContent=muted?"🔇":"🔊";this.setAttribute("aria-pressed",muted);if(!muted){ac();startMusic()}};
-$("music").onclick=function(){musicOn=!musicOn;this.setAttribute("aria-pressed",musicOn);this.style.opacity=musicOn?1:.45;if(musicOn){ac();startMusic()}};
+$("mute").onclick=function(){
+  muted=!muted;
+  this.textContent=muted?"🔇":"🔊";
+  this.setAttribute("aria-pressed",muted);
+  if(!muted){ac();startMusic()}
+};
+$("music").onclick=function(){
+  musicOn=!musicOn;
+  this.setAttribute("aria-pressed",musicOn);
+  this.style.opacity=musicOn?1:.45;
+  if(musicOn){ac();startMusic()}
+};
 $("theme").onclick=function(){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark")};
 document.addEventListener("visibilitychange",function(){if(AC){if(document.hidden)AC.suspend();else AC.resume()}});
-function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state==="suspended")AC.resume();return AC}
-var SC=[262,294,330,392,440,523,588],SN=[220,262,294,330,392,440];
-function mnote(f,dur,g,delay){
-  if(!AC)return;var t=AC.currentTime+(delay||0),o=AC.createOscillator(),v=AC.createGain();
-  o.type="sine";o.frequency.value=f;v.gain.setValueAtTime(.0001,t);
-  v.gain.exponentialRampToValueAtTime(g,t+.6);v.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+dur+.05);
+function ac(){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  if(AC&&AC.state==="suspended")AC.resume();
+  return AC;
 }
+
+// ====================================
+// موسیقی جدید گردونه دانشمند کوچولو
+// ====================================
+
+// ملودی موسیقی آرام
+var calmMelody=[
+  523,659,784,659,
+  587,698,880,698,
+  523,659,784,880,
+  784,659,587,523,
+  440,523,659,784,
+  659,587,523,440,
+  523,659,784,880,
+  784,659,587,523
+];
+
+// ملودی موسیقی شب‌تاب
+var nightMelody=[
+  784,880,1047,880,
+  659,784,988,1047,
+  880,988,1175,1047,
+  784,880,1047,1175,
+  988,880,784,659,
+  784,988,1047,880,
+  1175,1047,988,880,
+  784,880,988,1047
+];
+
+// ساخت صدای موسیقی با Web Audio
+function mnote(f,dur,g,delay,night){
+  if(!AC||muted||!musicOn)return;
+
+  var t=AC.currentTime+(delay||0);
+
+  // صدای اصلی
+  var o=AC.createOscillator();
+  var v=AC.createGain();
+
+  o.type=night?"sine":"triangle";
+  o.frequency.setValueAtTime(f,t);
+
+  v.gain.setValueAtTime(0.0001,t);
+  v.gain.exponentialRampToValueAtTime(g,t+0.035);
+  v.gain.exponentialRampToValueAtTime(g*0.55,t+dur*0.55);
+  v.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+
+  o.connect(v);
+  v.connect(AC.destination);
+
+  o.start(t);
+  o.stop(t+dur+0.03);
+
+  // صدای مکمل برای شفافیت و لطافت
+  var o2=AC.createOscillator();
+  var v2=AC.createGain();
+
+  o2.type="sine";
+  o2.frequency.setValueAtTime(f*2,t);
+
+  v2.gain.setValueAtTime(0.0001,t);
+  v2.gain.exponentialRampToValueAtTime(g*0.12,t+0.04);
+  v2.gain.exponentialRampToValueAtTime(0.0001,t+dur*0.65);
+
+  o2.connect(v2);
+  v2.connect(AC.destination);
+
+  o2.start(t);
+  o2.stop(t+dur+0.03);
+}
+
+// اجرای هر نت از ملودی
 function mtick(){
   if(muted||!musicOn||!AC||document.hidden)return;
-  var night=st.use.mus==="night",sc=night?SN:SC,f=sc[Math.floor(Math.random()*sc.length)];
-  mnote(f,3.2,.022);
-  if(mStep%4===0){mnote(night?110:131,6,.02);mnote(night?165:196,6,.014)}
-  if(mStep%3===1&&Math.random()<.6)mnote(f*2,2.4,.01,.35);
+
+  var night=st.use.mus==="night";
+  var melody=night?nightMelody:calmMelody;
+  var f=melody[mStep%melody.length];
+
+  if(night){
+    // شب‌تاب: صدای زنگوله‌ای و درخشان
+    mnote(f,0.75,0.023,0,true);
+
+    if(mStep%4===0){
+      mnote(melody[(mStep+2)%melody.length],0.9,0.009,0.18,true);
+    }
+
+    if(mStep%8===0){
+      mnote(1175,0.55,0.006,0.35,true);
+    }
+
+  }else{
+    // آرام: ملودی شاد و نرم
+    mnote(f,0.65,0.025,0,false);
+
+    if(mStep%4===0){
+      mnote(melody[(mStep+2)%melody.length],0.8,0.009,0.18,false);
+    }
+
+    if(mStep%8===0){
+      mnote(392,1.1,0.008,0.3,false);
+    }
+  }
+
   mStep++;
 }
-function startMusic(){if(mTimer||!AC)return;mtick();mTimer=setInterval(mtick,2200)}
+
+// شروع موسیقی
+function startMusic(){
+  if(mTimer||!AC)return;
+
+  mStep=0;
+  mtick();
+
+  // فاصله نت‌ها برای ایجاد یک ملودی پیوسته
+  mTimer=setInterval(mtick,520);
+}
+
 function stopTimer(){if(tmr){clearInterval(tmr);tmr=null}}
 function paintT(){
   var p=Math.max(0,tLeft)/tTot*100;$("tb").style.width=p+"%";
@@ -362,7 +479,6 @@ function setTheme(t){
   try{localStorage.setItem("kidtheme",t)}catch(e){}
   pal();draw();
 }
-$("rs").onclick=function(){if(spinning)return;used={};hist=[];$("hist").textContent="";draw()};
 initTheme();setStars(stars);chips();applyShop();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 })();
